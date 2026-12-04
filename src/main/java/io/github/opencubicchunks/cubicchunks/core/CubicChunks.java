@@ -30,7 +30,7 @@ import io.github.opencubicchunks.cubicchunks.api.world.storage.ICubicStorage;
 import io.github.opencubicchunks.cubicchunks.api.world.storage.StorageFormatProviderBase;
 import io.github.opencubicchunks.cubicchunks.api.worldgen.VanillaCompatibilityGeneratorProviderBase;
 import io.github.opencubicchunks.cubicchunks.core.asm.mixin.ICubicWorldSettings;
-import io.github.opencubicchunks.cubicchunks.core.asm.mixin.core.common.IIntegratedServer;
+import io.github.opencubicchunks.cubicchunks.core.asm.mixin.core.client.IIntegratedServer;
 import io.github.opencubicchunks.cubicchunks.core.client.ClientEventHandler;
 import io.github.opencubicchunks.cubicchunks.core.network.PacketDispatcher;
 import io.github.opencubicchunks.cubicchunks.core.server.chunkio.RegionCubeStorage;
