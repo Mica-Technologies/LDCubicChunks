@@ -49,7 +49,7 @@ public class MixinWorldGenBigMushroom {
     }
 
     @ModifyConstant(method = "generate",
-                    constant = @Constant(intValue = 0, ordinal = 2,
+                    constant = @Constant(intValue = 0, ordinal = 1,
                                          expandZeroConditions = Constant.Condition.GREATER_THAN_OR_EQUAL_TO_ZERO))
     private int getMinGenHeightCompareZero(int orig, World worldIn, Random rand, BlockPos position) {
         return ((ICubicWorld) worldIn).getMinHeight();
