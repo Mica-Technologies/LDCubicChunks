@@ -121,3 +121,6 @@ VERSION
 # on Linux CI.
 docs/agent-plans/
 docs/AGENT-PLANS/
+
+# Scratch test instances (Alto compat server etc.)
+.tmp/
