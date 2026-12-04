@@ -17,6 +17,7 @@
         "common.MixinTileEntityBeacon"
     ],
     "client": [
+        "client.MixinDynamicSurroundingsBedrockFog",
         "client.MixinGuiOverlayDebug",
         "client.MixinRenderChunk",
         "client.MixinRenderWorker",
