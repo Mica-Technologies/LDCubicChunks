@@ -43,7 +43,7 @@ public class CubicChunksCoreContainer extends DummyModContainer {
         super(new ModMetadata());
         ModMetadata meta = getMetadata();
         meta.modId = "cubicchunkscore";
-        meta.name = "Cubic Chunks Coremod";
+        meta.name = "LDCubicChunks Coremod";
         meta.version = getClass().getPackage().getImplementationVersion();
         if (meta.version == null) {
             LOGGER.error("No implementation version! If this is dev environment, this is normal");

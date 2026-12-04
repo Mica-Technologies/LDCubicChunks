@@ -1,11 +1,11 @@
 [
     {
         "modid": "cubicchunks",
-        "name": "CubicChunks",
-        "description": "Extends Minecraft height by changing chunk size to 16x16x16 blocks.",
+        "name": "LDCubicChunks",
+        "description": "Extends Minecraft height by changing chunk size to 16x16x16 blocks.\n\nLDCubicChunks is an unofficial Forge 1.12.2 fork of Cubic Chunks, maintained by Mica Technologies. It is not the official mod and is not supported by the OpenCubicChunks developers: report problems at https://github.com/Mica-Technologies/LDCubicChunks/issues.",
         "version": "%%VERSION%%",
         "mcversion": "1.12.2",
-        "url": "",
+        "url": "https://github.com/Mica-Technologies/LDCubicChunks",
         "updateUrl": "",
         "authorList": [
             "Barteks2x",

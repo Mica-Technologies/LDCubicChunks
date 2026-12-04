@@ -1,102 +1,141 @@
-# Cubic Chunks Minecraft Mod
+# LDCubicChunks
 
-This MinecraftForge mod extends Minecraft height and depth. The only limitation is size of 32-bit integer.
+An **unofficial fork** of [Cubic Chunks](https://github.com/OpenCubicChunks/CubicChunks) by the
+[OpenCubicChunks](https://github.com/OpenCubicChunks) developers, maintained by
+[Mica Technologies](https://github.com/Mica-Technologies) for **Minecraft Forge 1.12.2 only**.
+"LD" is for Limitless Development, the prefix all of our mod forks carry.
 
-[![Build Status](https://travis-ci.org/OpenCubicChunks/CubicChunks.svg?branch=MC_1.12)](https://travis-ci.org/OpenCubicChunks/CubicChunks)
+Cubic Chunks extends Minecraft's world height and depth. It splits the world into 16×16×16 cubes
+instead of 16×256×16 columns, so the only height limit left is the size of a 32-bit integer.
 
-* For the most up to date information about this mod and its related mods, as well as the newest Downloads, please join us on the **Cubic Chunks Discord** linked below:
+> ### ⚠️ This is not the official Cubic Chunks mod
+>
+> - This repository is **not affiliated with, endorsed by, or supported by the OpenCubicChunks
+>   developers.**
+> - Builds published here are **not** the official mod. They are our own builds, with our own
+>   changes, and they carry our own version numbers.
+> - **Do not report problems with this fork to the upstream project.** The OpenCubicChunks
+>   developers did not write these changes and cannot support them.
+> - This fork is maintained for our own servers and modpack. We do not offer support for it
+>   outside of that.
+> - **If you want Cubic Chunks, use the official mod:** the
+>   [upstream repository](https://github.com/OpenCubicChunks/CubicChunks) and its
+>   [CurseForge page](https://www.curseforge.com/minecraft/mc-mods/opencubicchunks). For versions
+>   after 1.12.2, see [CubicChunks2](https://github.com/OpenCubicChunks/CubicChunks2).
 
-* [Discord server](https://discord.gg/kMfWg9m)  
-  
+## Why this fork exists
 
-### Cubic Chunks (CC) - Links:  
+Our servers and modpack run **Forge 1.12.2**. This fork keeps Cubic Chunks building on our
+release infrastructure. It is where we work on compatibility with the mods in our pack, and on
+moving existing worlds over to Cubic Chunks without losing data.
 
-Github - [Cubic Chunks - 1.12.2 and Lower](https://github.com/OpenCubicChunks/CubicChunks)  
-Github - [Cubic Chunks - After 1.12.2](https://github.com/OpenCubicChunks/CubicChunks2)  
-CurseForge - [Main page](https://www.curseforge.com/minecraft/mc-mods/opencubicchunks)  
-CurseForge - [Downloads (All)](https://www.curseforge.com/minecraft/mc-mods/opencubicchunks/files/all)  
-  
-###  Cubic World Gen (CWG) - Links:  
+**Scope of support:**
 
-Github - [Cubic World Gen](https://github.com/OpenCubicChunks/CubicWorldGen)  
-CurseForge - [Main page](https://www.curseforge.com/minecraft/mc-mods/cubicworldgen)  
-CurseForge - [Downloads (All)](https://www.curseforge.com/minecraft/mc-mods/cubicworldgen/files/all)  
-  
-  * Cubic Chunks **Archive** : [The Archive](https://www.mediafire.com/folder/i9adl2fo9yoas/Cubic%20Chunks)  
-  - Please download from **Curseforge** to help **Support** the CC Project, if the version you want is available there.  
-  - Other **Support** Links are available in the **Cubic Chunks Discord** Linked further up, Thank You. 
-  
-[![Gitter](https://badges.gitter.im/Join%20Chat.svg)](https://gitter.im/CubicChunks-dev/Lobby?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
+| | |
+|---|---|
+| **Minecraft version** | 1.12.2 |
+| **Mod loader** | Forge only |
+| **Other versions** | Not supported here. Use the [official mod](https://github.com/OpenCubicChunks/CubicChunks) |
 
+We track only the `MC_1.12` line. The branches upstream keeps for other Minecraft versions were
+not carried into this fork.
 
-### Cloning the repository
+### A drop-in replacement
 
-* Please go to our Discord server linked above for the newest info on compilation of this project. 
+Only the names you see changed: the repository, the jar's file name and the name shown in the mod
+list. The mod id (`cubicchunks`), the Java packages, the API and the save format are all
+upstream's. So addons written for Cubic Chunks, such as
+[CubicWorldGen](https://github.com/OpenCubicChunks/CubicWorldGen), keep working. Existing Cubic
+Chunks worlds load unchanged.
 
-Note: you need git installed to do the following:
+### Downloads
+
+Builds are published to this repository's [Releases](../../releases) page.
+
+- **Releases** are versioned `1.12.2-YYYY.MM.DD` and are the ones to use.
+- **Pre-releases** are cut automatically on every push to `MC_1.12`. They are not guaranteed to
+  be stable, and they are pruned after 90 days.
+
+Use the jar with no classifier: `LDCubicChunks-<version>.jar`.
+
+---
+
+## Building
+
+You need **git** and **JDK 17** to run Gradle. The mod itself compiles to Java 8; Gradle
+downloads a Java 8 toolchain on its own if none is installed.
+
+The build depends on a git submodule (`buildSrc`, upstream's
+[CubicGradle](https://github.com/OpenCubicChunks/CubicGradle) plugins), so clone recursively:
+
+```sh
+git clone --recursive https://github.com/Mica-Technologies/LDCubicChunks.git
 ```
-git clone --recursive
-```
-You need a git submodule for the project to compile.
-If you don't yet have the submodule but already cloned the repository:
-```
+
+If you already cloned without `--recursive`:
+
+```sh
 git submodule update --init --recursive
 ```
 
-To get latest version of the submodule:
-```
-git submodule update --recursive --remote
-```
+Then, on Windows without the `./`:
 
-### Compiling the mod
-Note: on windows you need to run these commands without `./`
-
-This command:
-```
-./gradlew build
-```
-Should be enough to build the mod, but if there are any issues, run `./gradlew setupDecompWorkspace` before `./gradlew build`.
-The mod uses information from git repository to generate version number. Make sure you have the git repository before compiling.
-
-### Setting up development environment
-Note: on windows you need to run these commands without `./`
-
-![IntelliJ IDEA](intellij-logo.png)
-
-Run:
-```
-./gradlew setupDecompWorkspace
-```
-then import it as gradle project into IDEA (if you already have something open, use File->new->project from existing sources)
-Then run:
-```
-./gradlew genIntellijRuns
-```
-To be able to run the mod from within IDE. Then edit the generated run configurations and set `use classpath of module` to `CubicChunkc_main`
-Then refresh gradle project in IDEA.
-
-For development in IntelliJ IDEA the [MinecraftDev plugin](https://plugins.jetbrains.com/idea/plugin/8327-minecraft-development) is recommended.
-
-
-#### Other IDEs:
-
-Importing cubic chunks should be the same as any other Forge mod. If the IDE has gradle integration, import the mod as gradle project after setting
- up development environment.
- 
-To run this mod from your IDE you need to add at least the following JVM option:
-```
--Dfml.coreMods.load=cubicchunks.asm.CubicChunksCoreMod
+```sh
+./gradlew build        # compile, run the unit tests, produce the jars in build/libs/
+./gradlew runClient    # dev client, in run/
+./gradlew runServer    # dev dedicated server, in run/server/
 ```
 
-If you use a different IDE and know how to setup development environment in that IDEs - submit pull request adding that information to this file.
+A local build is versioned from git as `1.12.2-0.0.<commits>.0-SNAPSHOT`, upstream's scheme,
+which sorts below every dated release. Only the release workflow stamps a date, through
+`-PmodVersionOverride=<date>`.
 
-Some other useful options:
+## Development environment
 
-`-Dmixin.debug.verbose=true` - enable mixin verbose output
-`-Dmixin.debug.export=true` - export classes after applying mixins to `run/.mixin.out/`, useful for debugging mixins
-`-Dcubicchunks.debug=true` - enable cubic chunks debug options
-`-XX:-OmitStackTraceInFastThrow` - some parts of cubic chunks code cause fast throw hen they fail, use when you see exception with no stacktrace
-`-Dmixin.checks.interfaces=true` - check that mixin classes implement all interface methods
-`-Dfml.noGrab=false` - can be useful for debugging client on some systems, disables hiding mouse cursor
+The build uses ForgeGradle 6. In IntelliJ IDEA, open the project folder as a Gradle project,
+then run `./gradlew genIntellijRuns` to create the client and server run configurations. The
+[Minecraft Development plugin](https://plugins.jetbrains.com/plugin/8327-minecraft-development)
+is recommended.
 
+The run configurations already pass the JVM options the mod needs, including:
 
+- `-Dfml.coreMods.load=io.github.opencubicchunks.cubicchunks.core.asm.coremod.CubicChunksCoreMod`:
+  loads the core mod, which the mixins need.
+- `-Dmixin.debug.export=true`: writes the classes after mixins are applied to `run/.mixin.out/`,
+  useful for debugging mixins.
+- `-Dcubicchunks.debug=true`: turns on Cubic Chunks' debug options, including items that are not
+  normally there.
+- `-XX:-OmitStackTraceInFastThrow`: some failures otherwise show up as an exception with no stack
+  trace.
+
+## Credits and acknowledgements
+
+Cubic Chunks is the work of the **OpenCubicChunks** developers and contributors. **All original
+credit goes to them.** This fork exists only to keep the 1.12.2 line building and to adapt it to
+our own pack.
+
+- Created and maintained upstream by **Barteks2x**, with **Cuchaz** and **Razaekel**.
+- Based on Cuchaz's Tall Worlds mod. Initial idea and first implementation by **Robinton**.
+- Notable contributors include Cyclonit, xcube16, Boreeas, Foghrye4, DaPorkchop_, Malte Schütze
+  and many others. See the [upstream contributors](https://github.com/OpenCubicChunks/CubicChunks/graphs/contributors).
+- Thanks to jellysquid3 for allowing the Phosphor light engine to be used under the MIT license.
+
+Upstream project: <https://github.com/OpenCubicChunks/CubicChunks>
+
+### Third-party code
+
+- **Async chunk loading.** The asynchronous chunk loading executor in
+  `io.github.opencubicchunks.cubicchunks.core.server.chunkio.async.forge` is based on parts of
+  [MinecraftForge](https://github.com/MinecraftForge/MinecraftForge) and licensed under the
+  [GNU Lesser General Public License v2.1](http://www.gnu.org/licenses/lgpl-2.1.html)
+  ([original license text](https://github.com/MinecraftForge/MinecraftForge/blob/279380b4f1aa02a4df5e2b323c11ca6ab1531431/LICENSE-new.txt),
+  [original sources](https://github.com/MinecraftForge/MinecraftForge/tree/279380b4f1aa02a4df5e2b323c11ca6ab1531431/src/main/java/net/minecraftforge/common/chunkio)).
+- **Phosphor.** The `io.github.opencubicchunks.cubicchunks.core.lighting.phosphor` package is
+  based on Phosphor, MIT licensed, © 2018 PhiPro95 and Mathe172, © 2021 jellysquid_.
+
+The full notices are in [NOTICE.md](NOTICE.md).
+
+## License
+
+Unchanged from upstream: **[MIT](license.txt)**, © OpenCubicChunks and contributors, with the
+third-party exceptions above. Nothing has been relicensed.
