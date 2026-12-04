@@ -25,6 +25,7 @@
         "common.MixinEntityLivingBase",
         "common.MixinEntityMinecart_KillFix",
         "common.MixinItemChorusFruit",
+        "common.MixinItemMap_HeightLimits",
         "common.MixinNetHandlerPlayServer",
         "common.MixinPacketBufferBlockPosWrite",
         "common.MixinPathNavigateGround",
