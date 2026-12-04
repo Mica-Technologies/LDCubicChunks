@@ -30,13 +30,27 @@ val theForgeVersion: String by project
 logger.error(project.gradle.gradleVersion)
 group = "io.github.opencubicchunks"
 
+// LDCubicChunks: only the file name carries the fork's name. The mod id, packages and Maven group
+// stay upstream's, so the jar is a drop-in replacement that addons (CubicWorldGen, RoughlyEnoughIDs)
+// and existing worlds still recognise.
 base {
-    archivesName.set("CubicChunks")
+    archivesName.set("LDCubicChunks")
 }
+
+// Minecraft version this build targets, as the release workflow reads it (printMinecraftVersion).
+val minecraftVersion = theForgeVersion.substringBefore('-')
 
 mcGitVersion {
     isSnapshot = true
     setCommitVersion("tags/v0.0", "0.0")
+    // The release workflow STATES the version rather than letting the build infer it from git:
+    // -PmodVersionOverride=<tag> stamps the jar `<minecraftVersion>-<tag>` (1.12.2-2026.12.04),
+    // keeping CubicChunks' `<mc>-<mod>` version shape. Without the property (local and PR builds),
+    // the version comes from git as upstream's `1.12.2-0.0.<commits>.0-SNAPSHOT`, which sorts
+    // below every dated release.
+    (findProperty("modVersionOverride") as String?)?.takeIf { it.isNotBlank() }?.let {
+        forceVersionString = "$minecraftVersion-$it"
+    }
 }
 
 java.toolchain.languageVersion.set(JavaLanguageVersion.of(8))
@@ -76,7 +90,10 @@ minecraft {
         }
 
         create("server") {
-            workingDirectory(project.file("run"))
+            // Its own directory, so the dev client's world, config and mods folder are never in
+            // play for the server and the two can run side by side (the CI smoke test uses it).
+            workingDirectory(project.file("run/server"))
+            args("nogui")
             property("forge.logging.markers", "SCAN,REGISTRIES,REGISTRYDUMP")
             property("forge.logging.console.level", "debug")
             jvmArgs(args)
@@ -328,8 +345,10 @@ tasks {
         from(sourceSets["api"].output)
     }
 
+    // The shippable jar (reobfuscated, mixin bundled) is the unclassified one,
+    // LDCubicChunks-<version>.jar, because that is the file the release workflow publishes.
     shadowJar {
-        configureShadowJar(this, "all")
+        configureShadowJar(this, "")
         doLast {
             substituteVersion(this as Jar)
         }
@@ -357,6 +376,21 @@ tasks {
 
     publish {
         dependsOn(gradle.includedBuild("CubicChunksAPI").task(":publish"))
+    }
+
+    // Read by the GitHub release workflow with `gradlew -q printX | tail -n 1`, so each prints
+    // exactly one line, last.
+    register("printModName") {
+        doLast { println("LDCubicChunks") }
+    }
+    register("printModVersion") {
+        doLast { println(project.version) }
+    }
+    register("printArchivesBaseName") {
+        doLast { println(base.archivesName.get()) }
+    }
+    register("printMinecraftVersion") {
+        doLast { println(minecraftVersion) }
     }
 }
 

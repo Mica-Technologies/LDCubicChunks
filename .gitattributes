@@ -1,1 +1,9 @@
 * text=auto
+
+# Scripts that must keep LF (run under bash even on Windows)
+*.sh text eol=lf
+gradlew text eol=lf
+
+# Windows scripts that must keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf

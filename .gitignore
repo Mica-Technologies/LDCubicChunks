@@ -109,3 +109,15 @@ run
 
 .nb-gradle-properties
 VERSION
+
+# Local-only Claude Code state. Shared settings (.claude/settings.json) ARE committed;
+# per-machine overrides and agent worktrees are not.
+.claude/settings.local.json
+.claude/worktrees/
+
+# Agent working notes and implementation plans. Local scratch by design: they churn
+# constantly and are written for whoever is doing the work right now, not for the
+# repo history. Both spellings are listed because gitignore matching is case-sensitive
+# on Linux CI.
+docs/agent-plans/
+docs/AGENT-PLANS/

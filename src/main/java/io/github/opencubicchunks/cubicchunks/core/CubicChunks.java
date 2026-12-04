@@ -244,11 +244,16 @@ public class CubicChunks {
             return false;
         }
 
-        final String versionRegex = "\\d+\\." + "\\d+\\." + "\\d+\\." + "\\d+" + "(-.+)?";//"MAJORMOD.MAJORAPI.MINOR.PATCH(-final/rcX/betaX)"
+        // Upstream: "MAJORMOD.MAJORAPI.MINOR.PATCH(-final/rcX/betaX)".
+        // LDCubicChunks: also the three-part date of its releases, "YYYY.MM.DD", with a pre-release
+        // suffix ("-pre...") or a same-day release counter ("+1"), so dated builds still go through
+        // the supported-version check instead of being waved through as an unknown format.
+        final String versionRegex = "\\d+\\." + "\\d+\\." + "\\d+" + "(\\.\\d+)?" + "([-+].+)?";
 
         if (!modVersion.matches(versionRegex)) {
             LOGGER.warn("Connection attempt with unexpected " + remoteSide + " version string: " + version + ". Mod version part (" +
-                    modVersion + ") does not match expected format ('MAJORMOD.MAJORAPI.MINOR.PATCH(-optionalText)'). Assuming dev " +
+                    modVersion + ") does not match expected format ('MAJORMOD.MAJORAPI.MINOR.PATCH(-optionalText)' or "
+                    + "'YYYY.MM.DD(-optionalText)'). Assuming dev " +
                     "environment or special/unknown version, connection will be allowed");
             return false;
         }

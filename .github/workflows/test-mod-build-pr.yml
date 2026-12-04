@@ -1,0 +1,105 @@
+# Mica Technologies standard PR check, from dev-configurations
+# (minecraft-mod-workflows/template/).
+#
+# Fork deltas vs the template:
+#   * Checkouts include submodules: buildSrc is a git submodule the build cannot configure
+#     without.
+#   * Two JDKs are installed: Gradle 8.2 runs ForgeGradle 6 on 17, while the mod compiles against
+#     a Java 8 toolchain.
+#   * The smoke test is the ForgeGradle 6 copy (LDMovingElevators'): it reads the game's own log
+#     as well as Gradle's output, and the dev server runs in run/server.
+#
+# The job names are what branch protection matches on. Renaming one makes every PR wait
+# forever for a check that no longer reports -- update the protection rule in the same change.
+name: Test Mod Build (Pull Request)
+
+# Also dispatchable by hand, for a branch that GitHub left without a check run.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Superseded runs on the same PR are pointless -- the server smoke test is slow.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: Compile & Unit Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Set Up JDKs (8 for the mod toolchain, 17 to run Gradle)
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: |
+            8
+            17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Assemble mod with Gradle
+        run: ./gradlew build -Dhttp.socketTimeout=60000 -Dhttp.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=60000 -Dorg.gradle.internal.http.connectionTimeout=60000
+
+      - name: Upload unit test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: build/reports/tests/test/
+          retention-days: 7
+
+  server_smoke_test:
+    name: Dedicated Server Smoke Test
+    needs: compile
+    runs-on: ubuntu-latest
+    # World gen on a cold cache is the slow part; the script has its own inner budget.
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Set Up JDKs (8 for the mod toolchain, 17 to run Gradle)
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: |
+            8
+            17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # `./gradlew build` passing proves nothing about whether the mod can LOAD on a
+      # dedicated server: client-only classes reached from common code, a mixin that only
+      # applies on the client, or a Side.CLIENT packet handler touching Minecraft directly all
+      # compile cleanly and only fail at server startup. Cubic Chunks is a coremod that rewrites
+      # world storage and generation, so a server that reaches "Done" has exercised most of it.
+      - name: Boot dedicated server and assert startup
+        run: bash .github/scripts/server-smoke-test.sh
+        env:
+          SMOKE_TIMEOUT: '1200'
+
+      - name: Upload server logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-smoke-logs
+          path: |
+            server-smoke.log
+            run/server/logs/
+            run/server/crash-reports/
+          retention-days: 7
