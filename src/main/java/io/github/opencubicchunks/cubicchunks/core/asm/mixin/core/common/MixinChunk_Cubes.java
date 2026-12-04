@@ -47,6 +47,7 @@ import io.github.opencubicchunks.cubicchunks.core.world.cube.BlankCube;
 import io.github.opencubicchunks.cubicchunks.core.world.cube.Cube;
 import mcp.MethodsReturnNonnullByDefault;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.tileentity.TileEntity;
@@ -872,10 +873,46 @@ public abstract class MixinChunk_Cubes {
     @Inject(method = "getPrecipitationHeight", at = @At(value = "HEAD"), cancellable = true)
     private void getPrecipitationHeight_CubicChunks_Replace(BlockPos pos, CallbackInfoReturnable<BlockPos> cbi) {
         if (isColumn) {
-            // TODO: precipitationHeightMap
-            BlockPos ret = new BlockPos(pos.getX(), ((IColumn) this).getHeightValue(blockToLocal(pos.getX()), pos.getY(), blockToLocal(pos.getZ())), pos.getZ());
-            cbi.setReturnValue(ret);
+            int localX = blockToLocal(pos.getX());
+            int localZ = blockToLocal(pos.getZ());
+            // The height map only tracks blocks that take light away, so glass and other clear blocks
+            // that still stop rain are missing from it. Vanilla keeps a separate precipitation height
+            // map for them; instead, look for them in the loaded cubes above the height map's top.
+            int height = ((IColumn) this).getHeightValue(localX, pos.getY(), localZ);
+            int rainBlockingY = cubicchunks$highestRainBlockingYAbove(localX, localZ, height);
+            if (rainBlockingY >= height) {
+                height = rainBlockingY + 1;
+            }
+            cbi.setReturnValue(new BlockPos(pos.getX(), height, pos.getZ()));
         }
+    }
+
+    /**
+     * The Y of the highest block in this column, at or above {@code minY}, that stops rain the way
+     * vanilla's precipitation height map counts it: its material blocks movement or is a liquid.
+     * Only loaded cubes are looked at, and empty ones are skipped.
+     *
+     * @return that Y, or {@link Integer#MIN_VALUE} when there is none
+     */
+    @Unique
+    private int cubicchunks$highestRainBlockingYAbove(int localX, int localZ, int minY) {
+        int minCubeY = blockToCube(minY);
+        // a start above the end makes the iteration run from the top down
+        for (ICube cube : ((IColumn) this).getLoadedCubes(blockToCube(Integer.MAX_VALUE), minCubeY)) {
+            ExtendedBlockStorage storage = cube.getStorage();
+            if (cube.isEmpty() || storage == null) {
+                continue;
+            }
+            int cubeMinBlockY = Coords.cubeToMinBlock(cube.getY());
+            int lowestLocalY = cube.getY() == minCubeY ? blockToLocal(minY) : 0;
+            for (int localY = ICube.SIZE - 1; localY >= lowestLocalY; localY--) {
+                Material material = storage.get(localX, localY, localZ).getMaterial();
+                if (material.blocksMovement() || material.isLiquid()) {
+                    return cubeMinBlockY + localY;
+                }
+            }
+        }
+        return Integer.MIN_VALUE;
     }
 
     // ==============================================
