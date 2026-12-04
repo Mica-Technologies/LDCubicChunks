@@ -242,9 +242,9 @@ jobs:
 
             NOTICE: LDCubicChunks is an unofficial fork of Cubic Chunks by the OpenCubicChunks
             developers (https://github.com/OpenCubicChunks/CubicChunks), maintained by Mica
-            Technologies for Forge 1.12.2 only. It is not the official mod and is not affiliated
-            with or endorsed by OpenCubicChunks. Do not report issues with this build to the
-            upstream project; use https://github.com/Mica-Technologies/LDCubicChunks/issues.
+            Technologies for Forge 1.12.2 and for our own servers and modpack only. It is not the
+            official mod and is not affiliated with or endorsed by OpenCubicChunks. Do not report
+            issues with this build to the upstream project.
           draft: true
           prerelease: false
           generate_release_notes: true
@@ -274,9 +274,9 @@ jobs:
 
             NOTICE: LDCubicChunks is an unofficial fork of Cubic Chunks by the OpenCubicChunks
             developers (https://github.com/OpenCubicChunks/CubicChunks), maintained by Mica
-            Technologies for Forge 1.12.2 only. It is not the official mod and is not affiliated
-            with or endorsed by OpenCubicChunks. Do not report issues with this build to the
-            upstream project; use https://github.com/Mica-Technologies/LDCubicChunks/issues.
+            Technologies for Forge 1.12.2 and for our own servers and modpack only. It is not the
+            official mod and is not affiliated with or endorsed by OpenCubicChunks. Do not report
+            issues with this build to the upstream project.
           # A draft with nothing attached, as above.
           draft: true
           prerelease: true
