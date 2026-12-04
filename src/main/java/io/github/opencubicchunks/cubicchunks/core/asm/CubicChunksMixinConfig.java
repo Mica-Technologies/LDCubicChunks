@@ -66,7 +66,8 @@ public class CubicChunksMixinConfig implements IMixinConfigPlugin {
                 Class optifineInstallerClass = Class.forName("optifine.Installer");
                 Method getVersionHandler = optifineInstallerClass.getMethod("getOptiFineVersion", new Class[0]);
                 optifineVersion = (String) getVersionHandler.invoke(null, new Object[0]);
-                optifineVersion = optifineVersion.replace("_pre", "");
+                // "..._HD_U_G6_pre1" is G6: drop the whole pre-release suffix, not only "_pre"
+                optifineVersion = optifineVersion.replaceAll("_pre\\d*$", "");
                 optifineVersion = optifineVersion.substring(optifineVersion.length() - 2);
                 LOGGER.info("Detected Optifine version: " + optifineVersion);
             } catch (ClassNotFoundException e) {
