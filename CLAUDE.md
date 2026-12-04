@@ -52,11 +52,12 @@ running game.
   `server/chunkio/` is cube storage (region2d/region3d), `lighting/` the light engine
   (Phosphor-based), `worldgen/`, `world/type/` the world types (`VanillaCubic`).
 - `CubicChunksAPI/`: the API, an included build compiled into the main jar too (`api` source set).
-- The mixin JSON configs (`src/main/resources/cubicchunks.mixins.*.json`) are committed, and are
-  **generated** by `./gradlew generateMixinConfigs` from the mixin classes and the `mixinGen { }`
-  block in `build.gradle.kts`. That task is not part of `build`: run it after adding, moving or
-  deleting a mixin class, or the configs go stale (a config listing a deleted class logs an
-  `InvalidMixinException` on every boot).
+- The mixin JSON configs (`src/main/resources/cubicchunks.mixins.*.json`) are committed and must
+  list every mixin class. **Edit them by hand** when you add, move or delete a mixin class (keep
+  the lists sorted). A config that lists a missing class logs an `InvalidMixinException` on every
+  boot; a class missing from its config never applies. Do not run `./gradlew generateMixinConfigs`
+  (upstream's generator, `mixinGen { }` in `build.gradle.kts`): on Windows it writes every config
+  with empty lists.
 - A world is cubic only if its world type is cubic, it was saved as cubic, or config forces it
   (`CommonEventHandler`). A server on a vanilla world runs the mixins but not cubic storage.
 
