@@ -11,8 +11,9 @@
 # Minecraft directly. Forge only catches those at server startup, so `./gradlew build` is
 # perfectly happy right up until production dies. The sibling SUM mod shipped three such bugs
 # at once in 2026.07.19 and took a server down; every one of them was reachable from a single
-# server boot. Cubic Chunks is a coremod that replaces world storage and generation, so a
-# server that reaches "Done" has loaded and generated cubic terrain.
+# server boot. On top of that, this copy boots a VanillaCubic world and fails unless it is
+# saved in Cubic Chunks' format, because a server can reach "Done" on a vanilla world with the
+# mod not loaded at all (see below).
 #
 # `runServer` never returns on success, so we background it, tail the logs for a verdict,
 # then shut it down.
@@ -50,6 +51,24 @@ FAILURE_RE='Encountered an unexpected exception|MissingModsException|for invalid
 # runs, and only shows up on a clean CI checkout.
 mkdir -p "$RUN_DIR/logs"
 printf 'eula=true\n' > "$RUN_DIR/eula.txt"
+
+# Cubic Chunks only takes over worlds of a cubic world type, and a dedicated server defaults to
+# the vanilla one: a server booted on it reaches "Done" without ever touching cubic storage or
+# generation. So the smoke test boots a throwaway world of its own with level-type=VanillaCubic,
+# and checks afterwards that it was saved in the cubic format. The dev server's own
+# server.properties is put back when the test ends.
+SMOKE_WORLD="smoke-test-world"
+PROPS="$RUN_DIR/server.properties"
+PROPS_BAK="$RUN_DIR/server.properties.smoke-bak"
+if [ -f "$PROPS" ]; then
+  cp "$PROPS" "$PROPS_BAK"
+fi
+rm -rf "${RUN_DIR:?}/$SMOKE_WORLD"
+{
+  grep -vE '^(level-name|level-type)=' "$PROPS_BAK" 2>/dev/null
+  echo "level-name=$SMOKE_WORLD"
+  echo "level-type=VanillaCubic"
+} > "$PROPS"
 
 # A stale log would let a previous run's "Done" satisfy this one. Under ForgeGradle the
 # console appender does not always come up in dev, so the verdict is read from both Gradle's
@@ -116,8 +135,22 @@ if kill -0 "$GRADLE_PID" 2>/dev/null; then
 fi
 wait "$GRADLE_PID" 2>/dev/null
 
+# Put the dev server's own settings back (or remove ours, so the server writes its defaults).
+if [ -f "$PROPS_BAK" ]; then
+  mv -f "$PROPS_BAK" "$PROPS"
+else
+  rm -f "$PROPS"
+fi
+
+# Cubic storage keeps cubes in region3d/; a world without it was not a cubic world, whatever the
+# log said.
+if [ "$verdict" = "ok" ] && [ ! -d "$RUN_DIR/$SMOKE_WORLD/region3d" ]; then
+  verdict="not-cubic"
+  echo "::error::the server started, but $RUN_DIR/$SMOKE_WORLD has no region3d/ folder: the world was not created as a cubic world"
+fi
+
 if [ "$verdict" = "ok" ]; then
-  echo "==> PASS: dedicated server reached startup"
+  echo "==> PASS: dedicated server reached startup with a cubic world"
   { grep -E "$SUCCESS_RE" "$LOG"; grep -E "$SUCCESS_RE" "$GAME_LOG"; } 2>/dev/null | head -1
   exit 0
 fi

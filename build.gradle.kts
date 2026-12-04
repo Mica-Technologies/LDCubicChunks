@@ -241,7 +241,13 @@ tasks {
         fs.close()
     }
 
-    fun configureManifest(manifest: Manifest) {
+    // forceLoadAsMod is off only for the plain `jar` (classifier "dev"), the jar runClient and
+    // runServer put on the classpath. Mixin answers ForceLoadAsMod by registering the jar as a
+    // "reparseable coremod", and Forge's ModDiscoverer.findClasspathMods skips reparseable
+    // coremods on the classpath (it expects to meet them again in mods/). For a jar that is only
+    // ever on the classpath, that means the @Mod is never loaded: the dev server ran the coremod
+    // and mixins but not the mod, so no world became cubic. Jars meant for mods/ keep it.
+    fun configureManifest(manifest: Manifest, forceLoadAsMod: Boolean = true) {
         manifest.attributes(
                 "Specification-Title" to project.name,
                 "Specification-Version" to project.version,
@@ -253,9 +259,11 @@ tasks {
                 "FMLCorePlugin" to "io.github.opencubicchunks.cubicchunks.core.asm.coremod.CubicChunksCoreMod",
                 "TweakClass" to "org.spongepowered.asm.launch.MixinTweaker",
                 "TweakOrder" to "0",
-                "ForceLoadAsMod" to "true",
                 "FMLCorePluginContainsFMLMod" to "true" // workaround for mixin double-loading the mod on new forge versions
         )
+        if (forceLoadAsMod) {
+            manifest.attributes("ForceLoadAsMod" to "true")
+        }
     }
 
     fun configureShadowJar(task: ShadowJar, classifier: String) {
@@ -279,7 +287,7 @@ tasks {
         from(sourceSets["main"].output)
         from(sourceSets["api"].output)
         exclude("LICENSE.txt", "log4j2.xml")
-        configureManifest(manifest)
+        configureManifest(manifest, forceLoadAsMod = false)
         archiveClassifier.set("dev")
         doLast {
             substituteVersion(this as Jar)

@@ -7,7 +7,8 @@
 #   * Two JDKs are installed: Gradle 8.2 runs ForgeGradle 6 on 17, while the mod compiles against
 #     a Java 8 toolchain.
 #   * The smoke test is the ForgeGradle 6 copy (LDMovingElevators'): it reads the game's own log
-#     as well as Gradle's output, and the dev server runs in run/server.
+#     as well as Gradle's output, and the dev server runs in run/server. It also boots a
+#     VanillaCubic world and checks it was saved as a cubic one.
 #
 # The job names are what branch protection matches on. Renaming one makes every PR wait
 # forever for a check that no longer reports -- update the protection rule in the same change.
@@ -86,8 +87,9 @@ jobs:
       # `./gradlew build` passing proves nothing about whether the mod can LOAD on a
       # dedicated server: client-only classes reached from common code, a mixin that only
       # applies on the client, or a Side.CLIENT packet handler touching Minecraft directly all
-      # compile cleanly and only fail at server startup. Cubic Chunks is a coremod that rewrites
-      # world storage and generation, so a server that reaches "Done" has exercised most of it.
+      # compile cleanly and only fail at server startup. Cubic Chunks only takes over worlds of a
+      # cubic world type, so the script boots a throwaway VanillaCubic world and fails unless it
+      # was saved in the cubic format (region3d/).
       - name: Boot dedicated server and assert startup
         run: bash .github/scripts/server-smoke-test.sh
         env:
