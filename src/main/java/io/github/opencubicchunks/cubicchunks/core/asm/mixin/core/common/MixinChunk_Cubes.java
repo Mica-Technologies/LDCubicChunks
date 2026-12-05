@@ -290,7 +290,10 @@ public abstract class MixinChunk_Cubes {
             return;
         }
         int ret = Coords.cubeToMinBlock(Coords.blockToCube(blockY)); // return the lowest block in the Cube (kinda weird I know)
-        cbi.setReturnValue(ret);
+        // Vanilla never returns less than 0, and spawners copied from vanilla's (Just A Few Fish, for
+        // one) pick a height with rand.nextInt(getTopFilledSegment() + 15), which throws and stops the
+        // server when the top block of a column is below y -15 and the result goes negative.
+        cbi.setReturnValue(Math.max(ret, 0));
     }
 
     /*
