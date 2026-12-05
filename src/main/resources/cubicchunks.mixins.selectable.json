@@ -24,6 +24,7 @@
         "client.IGuiVideoSettings",
         "client.MixinChunkCache_Cubic",
         "client.MixinChunkCache_Vanilla",
+        "client.MixinDynamicSurroundingsBedrockFog",
         "client.MixinRenderGlobalNoOptifine",
         "client.optifine.MixinChunkVisibility",
         "client.optifine.MixinExtendedBlockStorage",

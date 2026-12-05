@@ -22,7 +22,7 @@
  *  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  *  THE SOFTWARE.
  */
-package io.github.opencubicchunks.cubicchunks.core.asm.mixin.noncritical.client;
+package io.github.opencubicchunks.cubicchunks.core.asm.mixin.selectable.client;
 
 import io.github.opencubicchunks.cubicchunks.api.world.ICubicWorld;
 import net.minecraft.world.World;
@@ -38,7 +38,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * the player's Y as if the bottom of the world were at y 0: from y -4 down the fog closes in to 5
  * blocks. A cubic world goes on far below that, so everything underground would sit in a wall of
  * fog. Bedrock fog is left out wherever the world reaches below y 0, and kept everywhere else.
- * Without Dynamic Surroundings this mixin has no target and does nothing.
+ * {@link io.github.opencubicchunks.cubicchunks.core.asm.CubicChunksMixinConfig} only applies this
+ * mixin when Dynamic Surroundings is installed.
  */
 @Pseudo
 @Mixin(targets = "org.orecruncher.dsurround.client.handlers.fog.BedrockFogRangeCalculator")
@@ -47,10 +48,11 @@ public class MixinDynamicSurroundingsBedrockFog {
     /**
      * Dynamic Surroundings asks OreLib whether the world shows void particles (not a flat world, and
      * a sky light) to decide whether bedrock fog applies. This answers the same question, with
-     * "no" for a world whose bottom is below y 0.
+     * "no" for a world whose bottom is below y 0. Not required: a Dynamic Surroundings version
+     * without this call keeps its own behaviour instead of stopping the game.
      */
     @Dynamic
-    @Redirect(method = "calculate", remap = false,
+    @Redirect(method = "calculate", remap = false, require = 0,
             at = @At(value = "INVOKE", target = "Lorg/orecruncher/lib/WorldUtils;hasVoidPartiles(Lnet/minecraft/world/World;)Z",
                     remap = false))
     private boolean cubicchunks$hasBedrockFog(World world) {

@@ -145,6 +145,15 @@ public class CubicChunksMixinConfig implements IMixinConfigPlugin {
                 "io.github.opencubicchunks.cubicchunks.core.asm.mixin.selectable.common.MixinTileEntityBeaconBetterFps", 
                 enableBetterFpsBeaconFix);
 
+        // Dynamic Surroundings: looked up as a resource, so none of its classes load this early.
+        boolean dynamicSurroundings = CubicChunksMixinConfig.class.getClassLoader()
+                .getResource("org/orecruncher/dsurround/client/handlers/fog/BedrockFogRangeCalculator.class") != null;
+        LOGGER.info("Dynamic Surroundings is {}installed. {} its bedrock fog mixin.",
+                dynamicSurroundings ? "" : "NOT ", dynamicSurroundings ? "Will enable" : "Will not enable");
+        modDependencyConditions.put(
+                "io.github.opencubicchunks.cubicchunks.core.asm.mixin.selectable.client.MixinDynamicSurroundingsBedrockFog",
+                dynamicSurroundings);
+
         File folder = new File(".", "config");
         folder.mkdirs();
         File configFile = new File(folder, "cubicchunks_mixin_config.json");
