@@ -102,6 +102,7 @@ public abstract class MixinChunk_Column {
 
     public void chunk$addCube(ICube cube) {
         this.cubeMap.put((Cube) cube);
+        ((IColumnInternal) this).invalidatePrecipitationHeights();
     }
 
 
@@ -109,6 +110,7 @@ public abstract class MixinChunk_Column {
         if (cachedCube != null && cachedCube.getY() == cubeY) {
             cubicChunks$invalidateCachedCube();
         }
+        ((IColumnInternal) this).invalidatePrecipitationHeights();
         return this.cubeMap.remove(cubeY);
     }
 

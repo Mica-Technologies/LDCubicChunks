@@ -528,6 +528,7 @@ public class Cube implements ICube {
     public ExtendedBlockStorage setStorage(@Nullable ExtendedBlockStorage ebs) {
         this.isModified = true;
         this.storage = ebs;
+        ((IColumnInternal) column).invalidatePrecipitationHeights();
         if (ebs != null) {
             ((ICubicWorldInternal) world).getLightingManager().onCreateCubeStorage(this, ebs);
         }
@@ -536,6 +537,7 @@ public class Cube implements ICube {
 
     public void setStorageFromSave(@Nullable ExtendedBlockStorage ebs) {
         this.storage = ebs;
+        ((IColumnInternal) column).invalidatePrecipitationHeights();
     }
 
     private void newStorage() {

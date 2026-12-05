@@ -47,6 +47,20 @@ public interface IColumnInternal extends IColumn {
      */
     int getTopYWithStaging(int localX, int localZ);
 
+    /**
+     * Forget the cached precipitation height at one x/z, after a block there changed.
+     *
+     * @param localX column-local X coordinate
+     * @param localZ column-local Z coordinate
+     */
+    void invalidatePrecipitationHeight(int localX, int localZ);
+
+    /**
+     * Forget every cached precipitation height in this column, after a cube joined or left it or a
+     * cube's block storage was replaced.
+     */
+    void invalidatePrecipitationHeights();
+
     default void writeHeightmapDataForClient(PacketBuffer out) {
         for (int i = 0; i < Cube.SIZE * Cube.SIZE; i++) {
             out.writeInt(getTopYWithStaging(AddressTools.getLocalX(i), AddressTools.getLocalZ(i)));

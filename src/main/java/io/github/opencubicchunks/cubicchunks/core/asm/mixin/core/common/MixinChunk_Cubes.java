@@ -472,6 +472,7 @@ public abstract class MixinChunk_Cubes {
             return;
         }
         this.dirty = true;
+        chunk_internal$invalidatePrecipitationHeight(blockToLocal(pos.getX()), blockToLocal(pos.getZ()));
         if (((IColumn) this).getCube(blockToCube(pos.getY())).isSurfaceTracked()) {
             opacityIndex.onOpacityChange(blockToLocal(pos.getX()), pos.getY(), blockToLocal(pos.getZ()), state.getLightOpacity(world, pos));
             getWorld().getLightingManager().onHeightUpdate(pos);
@@ -879,11 +880,50 @@ public abstract class MixinChunk_Cubes {
             // that still stop rain are missing from it. Vanilla keeps a separate precipitation height
             // map for them; instead, look for them in the loaded cubes above the height map's top.
             int height = ((IColumn) this).getHeightValue(localX, pos.getY(), localZ);
+            int index = localZ << 4 | localX;
+            // Mods ask this for every entity every tick (Weather2's wind), so the answer is cached per
+            // x/z. An entry is only used while the height map still has the value it was worked out
+            // from, and it is dropped when a block in that x/z changes or a cube joins or leaves.
+            if (cubicchunks$precipitationKeys != null && cubicchunks$precipitationKeys[index] == height) {
+                cbi.setReturnValue(new BlockPos(pos.getX(), cubicchunks$precipitationHeights[index], pos.getZ()));
+                return;
+            }
+            int precipitationHeight = height;
             int rainBlockingY = cubicchunks$highestRainBlockingYAbove(localX, localZ, height);
             if (rainBlockingY >= height) {
-                height = rainBlockingY + 1;
+                precipitationHeight = rainBlockingY + 1;
             }
-            cbi.setReturnValue(new BlockPos(pos.getX(), height, pos.getZ()));
+            if (cubicchunks$precipitationKeys == null) {
+                cubicchunks$precipitationKeys = new int[Cube.SIZE * Cube.SIZE];
+                cubicchunks$precipitationHeights = new int[Cube.SIZE * Cube.SIZE];
+                Arrays.fill(cubicchunks$precipitationKeys, NO_PRECIPITATION_KEY);
+            }
+            cubicchunks$precipitationKeys[index] = height;
+            cubicchunks$precipitationHeights[index] = precipitationHeight;
+            cbi.setReturnValue(new BlockPos(pos.getX(), precipitationHeight, pos.getZ()));
+        }
+    }
+
+    /**
+     * A key no height map value can have: an empty column's height is {@code Coords.NO_HEIGHT + 1}.
+     */
+    @Unique private static final int NO_PRECIPITATION_KEY = Integer.MIN_VALUE;
+    /**
+     * Per x/z (index {@code z << 4 | x}): the height map value each cached precipitation height was
+     * worked out from, or {@link #NO_PRECIPITATION_KEY}. Allocated on the first query.
+     */
+    @Unique @Nullable private int[] cubicchunks$precipitationKeys;
+    @Unique @Nullable private int[] cubicchunks$precipitationHeights;
+
+    public void chunk_internal$invalidatePrecipitationHeight(int localX, int localZ) {
+        if (cubicchunks$precipitationKeys != null) {
+            cubicchunks$precipitationKeys[localZ << 4 | localX] = NO_PRECIPITATION_KEY;
+        }
+    }
+
+    public void chunk_internal$invalidatePrecipitationHeights() {
+        if (cubicchunks$precipitationKeys != null) {
+            Arrays.fill(cubicchunks$precipitationKeys, NO_PRECIPITATION_KEY);
         }
     }
 
