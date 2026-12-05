@@ -98,6 +98,18 @@ public class PlayerCubeMap extends PlayerChunkMap {
     private static final Predicate<EntityPlayerMP> NOT_SPECTATOR = player -> player != null && !player.isSpectator();
 
     /**
+     * Cubes tick only within this many blocks of a non-spectator player.
+     */
+    private static final int CUBE_TICK_RANGE = 128;
+    /**
+     * The last {@link WatchersSortingList3D} bucket that can hold a cube within {@link #CUBE_TICK_RANGE}
+     * of a player. A cube whose centre is within 128 blocks is at most 8.87 cubes away, so
+     * dx*dx + dy*dy + dz*dz is at most 78, which the list's approximate square root puts in bucket 9
+     * or below. Iterating further only visits cubes the range check then rejects.
+     */
+    private static final int CUBE_TICK_MAX_BUCKET = 9;
+
+    /**
      * Cube selector is used to find which cube positions need to be loaded/unloaded
      * By default use CuboidalCubeSelector.
      */
@@ -259,9 +271,9 @@ public class PlayerCubeMap extends PlayerChunkMap {
     }
 
     private void addTickableCubes(TickableChunkContainer tickableChunksCubes) {
-        for (CubeWatcher watcher : (Iterable<CubeWatcher>) () -> tickableCubeTracker.iteratorUpToDistance(9)) {
+        for (CubeWatcher watcher : (Iterable<CubeWatcher>) () -> tickableCubeTracker.iteratorUpToDistance(CUBE_TICK_MAX_BUCKET)) {
             ICube cube = watcher.getCube();
-            if (cube == null || !watcher.hasPlayerMatchingInRange(NOT_SPECTATOR, 128)) {
+            if (cube == null || !watcher.hasPlayerMatchingInRange(NOT_SPECTATOR, CUBE_TICK_RANGE)) {
                 continue;
             }
             tickableChunksCubes.addCube(cube);
@@ -967,7 +979,9 @@ public class PlayerCubeMap extends PlayerChunkMap {
     
     public Iterator<Cube> getCubeIterator() {
         WorldServer world = this.getWorldServer();
-        final Iterator<CubeWatcher> iterator = this.tickableCubeTracker.iterator();
+        // Only the buckets that can be in range: the tracker holds every watched cube, and walking all
+        // of them every tick cost a large modpack server 13-37% of its tick.
+        final Iterator<CubeWatcher> iterator = this.tickableCubeTracker.iteratorUpToDistance(CUBE_TICK_MAX_BUCKET);
         ImmutableSetMultimap<ChunkPos, Ticket> persistentChunksFor = ForgeChunkManager.getPersistentChunksFor(world);
         world.profiler.startSection("forcedChunkLoading");
         @SuppressWarnings("unchecked")
@@ -1008,7 +1022,7 @@ public class PlayerCubeMap extends PlayerChunkMap {
                     Cube cube = watcher.getCube();
                     if(shouldSkip(cube))
                         continue;
-                    if(!watcher.hasPlayerMatchingInRange(NOT_SPECTATOR, 128))
+                    if(!watcher.hasPlayerMatchingInRange(NOT_SPECTATOR, CUBE_TICK_RANGE))
                         continue;
                     return cube;
                 }
